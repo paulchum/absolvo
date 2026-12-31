@@ -8,8 +8,8 @@ import { withoutEvidence, type Verdict } from "./judgment";
 import { slicesFor } from "./slices";
 import { SIN_ID, destroy, inVault, lock, newKey, newSinId, sealOf, unlock } from "./vault";
 
-/** `refused`: the Abyss rejected the sacrifice. `damned`: Malphas damned the penitent. Both are free, and both burn at once. */
-export type SinStatus = "uploaded" | "judging" | "judged" | "abyssal_required" | "refused" | "damned" | "paid" | "consumed" | "expired";
+/** `refused`: the Abyss rejected the sacrifice. Free, and burned at once. */
+export type SinStatus = "uploaded" | "judging" | "judged" | "abyssal_required" | "refused" | "paid" | "consumed" | "expired";
 
 export interface SinRow {
   id: string; owner_hash: string; kind: "image" | "text"; media_type: string; bytes: number; width: number | null; height: number | null;
@@ -66,10 +66,10 @@ export async function judgeSin(id: string, owner: string, key: Buffer, judge: (c
       ? { kind: "text", mediaType: sin.media_type, slices: [], text: plaintext.toString("utf8"), localTime: sin.local_time, tz: sin.tz }
       : { kind: "image", mediaType: sin.media_type, slices: await slicesFor(plaintext, sin.media_type), localTime: sin.local_time, tz: sin.tz };
     const outcome = await judge(confession, sin.seal);
-    const status: SinStatus = outcome.kind === "refused" ? (outcome.category === "damned" ? "damned" : "refused") : outcome.tier === "abyssal" ? "abyssal_required" : "judged";
+    const status: SinStatus = outcome.kind === "refused" ? "refused" : outcome.tier === "abyssal" ? "abyssal_required" : "judged";
     const landed = db().prepare("UPDATE sins SET status = ?, tier = ?, verdict = ?, judged_at = ? WHERE id = ? AND status = 'judging' AND judged_at = ?")
       .run(status, outcome.kind === "verdict" ? outcome.tier : "abyssal", outcome.kind === "verdict" ? JSON.stringify(outcome.verdict) : null, Date.now(), id, now).changes === 1;
-    if (landed && (status === "refused" || status === "damned")) burnUnpayable(id);
+    if (landed && status === "refused") burnUnpayable(id);
     return findSin(id)!;
   } catch (error) {
     db().prepare("UPDATE sins SET status = 'uploaded', judged_at = NULL WHERE id = ? AND status = 'judging' AND judged_at = ?").run(id, now);
@@ -183,7 +183,7 @@ export function sweep(now = Date.now()): SweepReport {
     destroy(id);
     database.prepare("UPDATE sins SET status = 'expired', vault_file = NULL, purged_at = ?, verdict = NULL WHERE id = ? AND status IN ('uploaded', 'judging', 'judged', 'abyssal_required')").run(now, id);
   }
-  const leftovers = database.prepare("SELECT id FROM sins WHERE status IN ('refused', 'damned', 'expired') AND vault_file IS NOT NULL").all() as { id: string }[];
+  const leftovers = database.prepare("SELECT id FROM sins WHERE status IN ('refused', 'expired') AND vault_file IS NOT NULL").all() as { id: string }[];
   for (const { id } of leftovers) burnUnpayable(id, now);
   const overdue = database.prepare("SELECT id FROM sins WHERE status = 'paid' AND paid_at < ?").all(now - paidGraceMs()) as { id: string }[];
   const consumed: string[] = [];

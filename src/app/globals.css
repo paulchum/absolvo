@@ -366,7 +366,6 @@ img { max-width: 100%; }
 .manuscript.abyssal { animation: unseal 1.1s ease-out both; box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6), 0 0 0 2px var(--rubric), 0 0 70px rgba(163, 36, 26, 0.35); }
 @keyframes unseal { from { filter: blur(7px) saturate(0.5) brightness(0.8); } to { filter: none; } }
 .manuscript.scorched { background-image: var(--fibre), radial-gradient(ellipse at 50% 45%, transparent 45%, rgba(60, 14, 6, 0.55) 85%, rgba(20, 6, 3, 0.85) 100%); }
-.damnation .sermon { font-family: var(--font-black), serif; font-size: clamp(30px, 4.4vw, 44px); line-height: 1.1; color: var(--ink); margin: 6px 0 14px; }
 .abyss-title { font-family: var(--font-sc), serif; font-weight: 400; font-size: clamp(28px, 4vw, 42px) !important; letter-spacing: 0.05em; color: var(--rubric); }
 .certificate .card-frame.abyssal { background: var(--soot); box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65), 0 0 60px rgba(163, 36, 26, 0.3); }
 .certificate .card-frame.abyssal .pressing { color: var(--parchment-2); }
