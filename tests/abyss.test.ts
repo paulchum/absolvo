@@ -50,7 +50,6 @@ test("Malphas's answers are mended when close, and anything that is not a judgme
   assert.equal(fenced.sin.order, "casus_reservatus");
   assert.equal(fenced.sin.severity, 7);
   assert.equal(readAbyssal("I'm sorry, but I can't help with that."), "rejected");
-  assert.equal(readAbyssal('{"damned": true}'), "damned");
   assert.equal(readAbyssal('{"verdict": "jud'), null);
   assert.equal(readAbyssal(null), null);
 });
@@ -73,7 +72,6 @@ test("a hard 400, a moderation 403, a refusal or a content filter ends at the re
   assert.equal(spentToday(), before, "an unbilled call leaves no reservation behind");
   assert.deepEqual(await judgeAbyssal(text, async () => reply(null, { message: { content: null, refusal: "No." } }), async () => null), rejected);
   assert.deepEqual(await judgeAbyssal(text, async () => reply("{}", { finish_reason: "content_filter" }), async () => null), rejected);
-  assert.deepEqual(await judgeAbyssal(text, async () => reply('{"damned": true}'), async () => null), { kind: "refused", category: "damned" });
   let calls = 0;
   assert.deepEqual(await judgeAbyssal(text, async () => { calls++; return reply('{"title": '); }, async () => null), rejected);
   assert.equal(calls, 2, "broken output is retried once before the Abyss gives up");

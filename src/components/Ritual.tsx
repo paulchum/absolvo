@@ -49,7 +49,6 @@ export function Ritual({ id, paid }: { id: string; paid: string | null }) {
     if (!view) return;
     if ((view.status === "uploaded" || view.status === "judging") && !judging.current && !error) void judge();
     if (view.sealed && !recoiled.current) { recoiled.current = true; ritualAudio().horn(); }
-    if (view.status === "damned" && !recoiled.current) { recoiled.current = true; ritualAudio().horn(); ritualAudio().growl(1.5, 0.35); }
     if ((view.status === "judged" || view.status === "abyssal_required") && paid && !confirming.current) {
       confirming.current = true;
       (async () => {
@@ -101,13 +100,12 @@ export function Ritual({ id, paid }: { id: string; paid: string | null }) {
   if (view.status === "consumed" && view.certificate) return <CertificateReveal view={view} serial={view.certificate} receipt={absolution?.receipt ?? view.receipt} />;
 
   const open = view.status === "judged" || (view.status === "abyssal_required" && !view.sealed);
-  const damned = view.status === "damned";
-  const abyssal = (view.tier === "abyssal" && !view.sealed) || view.status === "refused" || damned;
+  const abyssal = (view.tier === "abyssal" && !view.sealed) || view.status === "refused";
   const recoiling = view.sealed || view.status === "refused";
   return (
     <div className="ritual">
       <div className="stage">
-        <Gargoyle variant={abyssal ? "abyssal" : "parish"} mood={recoiling ? "recoil" : "calm"} hungry={open} open={open ? 0.32 : recoiling ? 0.04 : damned ? 0.5 : 0.1} fire={view.status === "uploaded" || view.status === "judging" ? 0.35 : damned ? 0.9 : 0} />
+        <Gargoyle variant={abyssal ? "abyssal" : "parish"} mood={recoiling ? "recoil" : "calm"} hungry={open} open={open ? 0.32 : recoiling ? 0.04 : 0.1} fire={view.status === "uploaded" || view.status === "judging" ? 0.35 : 0} />
         <Candles crimson={view.tier === "abyssal" || view.sealed} />
       </div>
       <div>
@@ -121,15 +119,6 @@ export function Ritual({ id, paid }: { id: string; paid: string | null }) {
             <p className="sermon">Even Malphas refuses to chew upon this scroll.</p>
             <p>Nothing was charged, and the evidence hath already been destroyed.</p>
             <Link href="/" style={{ color: "var(--rubric)" }}>Confess something else ☞</Link>
-          </article>
-        )}
-        {damned && (
-          <article className="manuscript scorched damnation">
-            <p className="kicker smallcaps">Ordo Abyssi · Sententia</p>
-            <h2 className="abyss-title">NO ABSOLUTION FOR THEE</h2>
-            <p className="sermon">Thou art going to Hell.</p>
-            <p>Nothing was charged, and the evidence hath already been destroyed.</p>
-            <Link href="/" style={{ color: "var(--rubric)" }}>Begone ☞</Link>
           </article>
         )}
         {view.status === "expired" && (

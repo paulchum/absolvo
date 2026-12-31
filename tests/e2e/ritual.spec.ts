@@ -81,13 +81,6 @@ test("when even Malphas refuses, the Abyss rejects the sacrifice and charges not
   await expect(page.getByRole("button", { name: /Feed it to/ })).toHaveCount(0);
 });
 
-test("a damned confession gets the damnation scroll, with no card and no charge", async ({ page }) => {
-  await confess(page, "[[damned]]");
-  await expect(page.getByRole("heading", { name: "NO ABSOLUTION FOR THEE" })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText("Thou art going to Hell.")).toBeVisible();
-  await expect(page.getByRole("button", { name: /Feed it to|Summon/ })).toHaveCount(0);
-});
-
 test("cookie-authenticated mutations refuse other origins, and strangers see nothing", async ({ page, playwright, baseURL }) => {
   await page.goto("/");
   const forged = await page.request.post("/api/sins/AAAAAAAAAAAAAAAAAAAAAA/checkout", { headers: { origin: "https://evil.example", "content-type": "application/json" }, data: {} });

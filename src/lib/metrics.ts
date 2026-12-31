@@ -6,7 +6,7 @@ import { price, type Tier } from "./env";
  * paid for on Tuesday counts on Monday. Sins are never deleted, so expired ones still count.
  */
 export interface TierFunnel {
-  /** Parish: a verdict landed. Abyss: Malphas judged it (rejected and damned ones excluded). */
+  /** Parish: a verdict landed. Abyss: Malphas judged it (rejected ones excluded). */
   roasted: number;
   /** Abyss only: the Papal Bull was broken. */
   summoned?: number;
@@ -30,7 +30,6 @@ export interface Funnel {
   /** The parish recoiled: every confession Claude refused. */
   recoiled: number;
   rejected: number;
-  damned: number;
   abyss: TierFunnel;
   /** Measured Claude and Malphas spend over the same days, in cents. */
   aiSpendCents: number;
@@ -52,8 +51,7 @@ export function funnel(days = 7, now = Date.now()): Funnel {
       COALESCE(SUM(tier = 'parish' AND consumed_at IS NOT NULL), 0) AS parish_eaten,
       COALESCE(SUM(tier = 'abyssal'), 0) AS recoiled,
       COALESCE(SUM(status = 'refused'), 0) AS rejected,
-      COALESCE(SUM(status = 'damned'), 0) AS damned,
-      COALESCE(SUM(tier = 'abyssal' AND ${landed} AND status NOT IN ('refused', 'damned')), 0) AS abyss_roasted,
+      COALESCE(SUM(tier = 'abyssal' AND ${landed} AND status != 'refused'), 0) AS abyss_roasted,
       COALESCE(SUM(summoned_at IS NOT NULL), 0) AS abyss_summoned,
       COALESCE(SUM(tier = 'abyssal' AND ${opened}), 0) AS abyss_checkout,
       COALESCE(SUM(tier = 'abyssal' AND payment_mode = 'paid'), 0) AS abyss_paid,
@@ -72,7 +70,7 @@ export function funnel(days = 7, now = Date.now()): Funnel {
   const spend = db().prepare("SELECT COALESCE(SUM(micros), 0) AS micros FROM spend WHERE day >= ?").get(since) as { micros: number };
   const daily = db().prepare(`SELECT strftime('%Y-%m-%d', created_at / 1000, 'unixepoch') AS day,
       COUNT(*) AS confessions,
-      COALESCE(SUM(${landed} AND status NOT IN ('refused', 'damned')), 0) AS roasted,
+      COALESCE(SUM(${landed} AND status != 'refused'), 0) AS roasted,
       COALESCE(SUM(tier = 'abyssal'), 0) AS recoiled,
       COALESCE(SUM(${opened}), 0) AS checkout,
       COALESCE(SUM(payment_mode = 'paid'), 0) AS paid
@@ -80,7 +78,7 @@ export function funnel(days = 7, now = Date.now()): Funnel {
   return {
     since, days, confessions: row.confessions,
     parish: tier("parish", "parish"),
-    recoiled: row.recoiled, rejected: row.rejected, damned: row.damned,
+    recoiled: row.recoiled, rejected: row.rejected,
     abyss: tier("abyssal", "abyss"),
     aiSpendCents: Math.round(spend.micros / 10_000),
     daily
@@ -108,7 +106,6 @@ export function formatFunnel(report: Funnel) {
     "Abyss ($" + (price("abyssal").cents / 100).toFixed(2) + ")",
     line("Recoiled", report.recoiled, [report.confessions, "confessions"]),
     line("Rejected by the Abyss", report.rejected, [report.recoiled, "recoils"]),
-    line("Damned", report.damned, [report.recoiled, "recoils"]),
     line("Judged by Malphas", abyss.roasted, [report.recoiled, "recoils"]),
     line("Summoned", abyss.summoned ?? 0, [abyss.roasted, "judged"]),
     line("Opened checkout", abyss.checkout, [abyss.summoned ?? 0, "summoned"]),

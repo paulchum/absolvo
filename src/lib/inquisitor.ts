@@ -120,7 +120,7 @@ export async function judgeMock(confession: Confession, seal: string): Promise<O
   const delay = Number(process.env.ABSOLVO_MOCK_DELAY_MS ?? 1400);
   if (delay > 0) await new Promise(resolve => setTimeout(resolve, delay));
   const text = (confession.text || "").toLowerCase();
-  if (["[[refuse]]", "[[malphas-refuses]]", "[[damned]]"].some(trigger => text.includes(trigger))) return { kind: "refused", category: null };
+  if (["[[refuse]]", "[[malphas-refuses]]"].some(trigger => text.includes(trigger))) return { kind: "refused", category: null };
   if (text.includes("[[recoil]]")) return { kind: "refused", category: "recoil" };
   return { kind: "verdict", verdict: finalizeJudgment(MOCK_JUDGMENTS[mockIndex(text, seal)], "mock"), tier: "parish" };
 }

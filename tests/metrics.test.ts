@@ -37,20 +37,19 @@ test("the funnel counts each step once per sin, by tier, and prices only real pa
   checkout(summoned, "cs_test_d");
   markPaid(summoned, { mode: "paid", session: "cs_test_d", paymentIntent: "pi_test_d" });
   await confess("[[malphas-refuses]]");
-  await confess("[[damned]]");
   createSin({ owner, kind: "text", mediaType: "text/plain", plaintext: Buffer.from("never judged") });
   await confess("an old burrito", Date.now() - 10 * 86_400_000);
   reserveSpend(123_456);
 
   const report = funnel(7);
-  assert.equal(report.confessions, 9, "the ten-day-old confession falls outside the week");
+  assert.equal(report.confessions, 8, "the ten-day-old confession falls outside the week");
   assert.deepEqual(report.parish, { roasted: 4, checkout: 2, paid: 1, dispensed: 1, eaten: 1, revenueCents: 199 });
-  assert.deepEqual([report.recoiled, report.rejected, report.damned], [4, 1, 1]);
+  assert.deepEqual([report.recoiled, report.rejected], [3, 1]);
   assert.deepEqual(report.abyss, { roasted: 2, summoned: 1, checkout: 1, paid: 1, dispensed: 0, eaten: 0, revenueCents: 499 });
   assert.equal(report.aiSpendCents, 12);
   assert.equal(report.daily.length, 1);
-  assert.deepEqual({ ...report.daily[0], day: "" }, { day: "", confessions: 9, roasted: 6, recoiled: 4, checkout: 3, paid: 2 });
-  assert.equal(funnel(30).confessions, 10);
+  assert.deepEqual({ ...report.daily[0], day: "" }, { day: "", confessions: 8, roasted: 6, recoiled: 3, checkout: 3, paid: 2 });
+  assert.equal(funnel(30).confessions, 9);
 
   const text = formatFunnel(report);
   assert.match(text, /Opened checkout\s+2\s+50\.0% of roasted/);

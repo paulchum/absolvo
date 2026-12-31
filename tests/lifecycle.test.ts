@@ -104,15 +104,6 @@ test("when Malphas rejects the sacrifice the confession burns and nothing can be
   assert.equal(markPaid(id, { mode: "dispensation" }), "unpayable");
 });
 
-test("a damned confession gets no absolution, no charge, and burns at once", async () => {
-  const id = await recoiled("[[damned]]");
-  assert.equal(findSin(id)!.status, "damned");
-  assert.equal(inVault(id), false);
-  assert.equal(viewOf(findSin(id)!).verdict, null);
-  assert.throws(() => checkoutGate(id, owner), /Only a judged sin/);
-  assert.equal(markPaid(id, { mode: "dispensation" }), "unpayable");
-});
-
 test("parish verdicts stay parish: $1.99, seen before paying, nothing to summon", async () => {
   const { id } = await judgedSin("I ordered a $55 burrito");
   assert.equal(findSin(id)!.tier, "parish");

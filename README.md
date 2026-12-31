@@ -22,10 +22,9 @@ In the Welsh borders, the poor once ate bread over a corpse for a few coins and 
 </tr>
 <tr><td align="center"><em>The Inquisitor's verdict</em></td><td align="center"><em>The parish recoils</em></td></tr>
 <tr>
-<td><img src="docs/images/malphas.jpg" alt="Malphas summoned, with his sermon unsealed"></td>
-<td><img src="docs/images/damned.jpg" alt="NO ABSOLUTION FOR THEE. Thou art going to Hell."></td>
+<td colspan="2" align="center"><img src="docs/images/malphas.jpg" alt="Malphas summoned, with his sermon unsealed"></td>
 </tr>
-<tr><td align="center"><em>Malphas, summoned</em></td><td align="center"><em>No absolution for thee</em></td></tr>
+<tr><td colspan="2" align="center"><em>Malphas, summoned</em></td></tr>
 </table>
 
 ![The parish Certificate of Absolution in black on parchment, and the Black Seal in bone on soot](docs/images/certificates.jpg)
@@ -46,11 +45,11 @@ cp .env.example .env.local   # then set ABSOLVO_DEV_BYPASS=true for the free dis
 npm run dev                  # http://localhost:3020
 ```
 
-With no `ANTHROPIC_API_KEY`, the Inquisitor runs in **mock** mode with deterministic sample verdicts. Typed confessions are routed by keyword: mention a burrito, a 2 AM text, TikTok or "per my last email". `[[refuse]]` (a hard refusal) or `[[recoil]]` (the Inquisitor declining on his own) makes the parish recoil and summons a mock Malphas; `[[malphas-refuses]]` ends at the rejection scroll; `[[damned]]` shows the damnation scroll. Add a key to get the real Claude Opus 5.5 Inquisitor; each roast costs about $0.03–0.06.
+With no `ANTHROPIC_API_KEY`, the Inquisitor runs in **mock** mode with deterministic sample verdicts. Typed confessions are routed by keyword: mention a burrito, a 2 AM text, TikTok or "per my last email". `[[refuse]]` (a hard refusal) or `[[recoil]]` (the Inquisitor declining on his own) makes the parish recoil and summons a mock Malphas; `[[malphas-refuses]]` ends at the rejection scroll. Add a key to get the real Claude Opus 5.5 Inquisitor; each roast costs about $0.03–0.06.
 
 ### The Abyssal Escalation
 
-When Claude refuses a confession, the parish recoils. That happens two ways: a raw `stop_reason: "refusal"` of any category, or Claude declining on its own: its answer opens with a `recoil` flag, which it sets instead of softening or dodging the roast. Then the gargoyle hides its eyes behind its wings, the candles turn crimson, a brass horn sounds and a Papal Bull covers the blurred manuscript. The confession has already gone to **Malphas, Arch-Prelate of the Abyss**, an OpenAI-compatible model (`DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL`, `ABSOLVO_ABYSSAL_MODEL`). His verdict is stored but withheld until the penitent clicks "Summon the Arch-Prelate", which reveals it free and prices the feeding at `ABSOLVO_ABYSSAL_PRICE_CENTS` ($4.99). Malphas judges before anyone pays, so a rejected or damned confession is never charged and nothing is ever refunded. The certificate becomes the Black Seal: bone on soot, six-eyed Malphas, `POENITENTIARIA APOSTOLICA // ORDO ABYSSI`.
+When Claude refuses a confession, the parish recoils. That happens two ways: a raw `stop_reason: "refusal"` of any category, or Claude declining on its own: its answer opens with a `recoil` flag, which it sets instead of softening or dodging the roast. Then the gargoyle hides its eyes behind its wings, the candles turn crimson, a brass horn sounds and a Papal Bull covers the blurred manuscript. The confession has already gone to **Malphas, Arch-Prelate of the Abyss**, an OpenAI-compatible model (`DEEPSEEK_API_KEY`, `DEEPSEEK_BASE_URL`, `ABSOLVO_ABYSSAL_MODEL`). His verdict is stored but withheld until the penitent clicks "Summon the Arch-Prelate", which reveals it free and prices the feeding at `ABSOLVO_ABYSSAL_PRICE_CENTS` ($4.99). Malphas judges before anyone pays, so a rejected confession is never charged and nothing is ever refunded. The certificate becomes the Black Seal: bone on soot, six-eyed Malphas, `POENITENTIARIA APOSTOLICA // ORDO ABYSSI`.
 
 - Images go to Malphas as text: `tesseract.js` reads them on this server first. Set `ABSOLVO_ABYSSAL_VISION=true` to send the image itself to a vision model instead.
 - A hard 400, a moderation 403, a refusal, or output that is not a judgment ends at "THE ABYSS REJECTS THY SACRIFICE", with no charge and the confession burned.
@@ -114,7 +113,7 @@ Run `npm run launch:check` with production settings. Each item below is required
 - **Proxy:** put a reverse proxy in front that *overwrites* the client-IP header, then set `ABSOLVO_TRUST_PROXY=true` and `ABSOLVO_CLIENT_IP_HEADER`. Without it, per-IP roast limits are off.
 - **Secrets:** pin `ABSOLVO_SIGNING_KEY` and `ABSOLVO_SESSION_SECRET`, otherwise they are generated into the data volume. Back up the volume: it holds the database and certificates.
 - **Moderation:** set `ABSOLVO_ADMIN_TOKEN`, then hide an inscription with `curl -X POST -H "Authorization: Bearer $ABSOLVO_ADMIN_TOKEN" https://<host>/api/wall/<id>/hide`.
-- **Metrics:** the same token reads the funnel: `curl -H "Authorization: Bearer $ABSOLVO_ADMIN_TOKEN" "https://<host>/api/admin/funnel?days=30&format=text"` (JSON without `format`). Cohorts are by day of confession, and each step is counted once per sin, per tier: roasted, opened checkout, paid, eaten; and for the Abyss, recoiled, rejected, damned, judged by Malphas and summoned. Revenue uses today's prices before Stripe's fees; AI spend is the measured Claude and Malphas cost. Dev dispensations are counted apart and never as revenue.
+- **Metrics:** the same token reads the funnel: `curl -H "Authorization: Bearer $ABSOLVO_ADMIN_TOKEN" "https://<host>/api/admin/funnel?days=30&format=text"` (JSON without `format`). Cohorts are by day of confession, and each step is counted once per sin, per tier: roasted, opened checkout, paid, eaten; and for the Abyss, recoiled, rejected, judged by Malphas and summoned. Revenue uses today's prices before Stripe's fees; AI spend is the measured Claude and Malphas cost. Dev dispensations are counted apart and never as revenue.
 - **Deploy:** `docker compose up --build` runs a single node with the `.data` volume. Scaling out would need shared storage and a pub/sub (e.g. Redis) behind the Graveyard stream.
 
 ### Real-device checklist (Playwright's WebKit is not iOS Safari)
